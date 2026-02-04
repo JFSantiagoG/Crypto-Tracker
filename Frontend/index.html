@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoTracker Web</title>
+
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="css/Fuentes_google.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Bootstrap Icons para el icono de zoom -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">CryptoTracker Web</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+
+        <div class="card mb-4">
+            <div class="card-header">
+                Precios de Mercado de Criptomonedas
+            </div>
+            <div class="card-body">
+                <p class="card-text">Utilice los filtros para personalizar la lista de criptomonedas. Los precios se
+                    refrescan automáticamente.</p>
+
+                <div class="bg-light p-3 rounded mb-4 border">
+                    <div class="row g-3 align-items-end">
+
+                        <div class="col-md-4 col-lg-2">
+                            <label for="fiat-currency-select" class="form-label">Moneda</label>
+                            <select id="divisa" class="form-select">
+                                <option value="USD" selected>USD (Dólar estadounidense)</option>
+                                <option value="EUR">EUR (Euro)</option>
+                                <option value="MXN">MXN (Peso mexicano)</option>
+                                <option value="GBP">GBP (Libra esterlina)</option>
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-4 col-lg-2">
+                            <label for="sort-by-select" class="form-label">Ordenar por</label>
+                            <select id="sort-by-select" class="form-select">
+                                <option value="price">Precio</option>
+                                <option value="name">Nombre</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 col-lg-2">
+                            <label for="sort-order-select" class="form-label">Dirección</label>
+                            <select id="sort-order-select" class="form-select">
+                                <option value="ascending">Ascendente</option>
+                                <option value="descending" selected>Descendente</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 col-lg-2">
+                            <label for="limit-input" class="form-label">Resultados</label>
+                            <input type="number" class="form-control" id="limit-input" value="10" min="1" max="10">
+                        </div>
+
+                        <div class="col-md-4 col-lg-2">
+                            <label for="offset-input" class="form-label">Offset</label>
+                            <input type="number" class="form-control" id="offset-input" value="0" min="0" max="9">
+                        </div>
+
+                        <div class="col-md-4 col-lg-2">
+                            <button id="btn-update-list" class="btn btn-primary w-100">Actualizar</button>
+                        </div>
+
+                    </div>
+                </div>
+                <div id="latest-prices-container" class="list-group">
+                    <div class="d-flex justify-content-center align-items-center" style="min-height: 200px;">
+                        <div class="loader"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <h2 class="mb-3">Análisis y Visualización</h2>
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">Gráfico de Variación de Precio</div>
+                    <div class="card-body">
+                        <p>Selecciona una criptomoneda y un intervalo de horas para ver su historial.</p>
+                        <div class="mb-3">
+                            <label class="form-label">Criptomonedas</label>
+                            <div id="regression-coin-checkboxes" class="row"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="single-coin-hours" class="form-label">Últimas Horas (1-24)</label>
+                            <input type="number" id="single-coin-hours" class="form-control" value="24" min="1"
+                                max="24">
+                        </div>
+                        <button id="btn-gen-single-graph" class="btn btn-primary w-100">Generar Gráfico</button>
+                        <div id="single-graph-container" class="mt-3 graph-placeholder">
+                            <div class="text-center text-muted p-4">
+                                <p>Selecciona una o más criptomonedas y presiona "Generar Gráfico" para ver la
+                                    comparación</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">Análisis de Regresión Lineal</div>
+                    <div class="card-body">
+                        <p>Obtén la recta de regresión lineal para una cripto en un intervalo de tiempo.</p>
+                        <div class="mb-3">
+                            <label for="regression-coin-select" class="form-label">Criptomoneda</label>
+                            <select id="regression-coin-select" class="form-select" disabled>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="regression-start-time" class="form-label">Hora Inicio (formato 24h)</label>
+                                <input type="time" id="regression-start-time" class="form-control" value="07:00">
+                                <small class="form-text text-muted">Formato: HH:MM (ej: 07:00, 19:00)</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="regression-end-time" class="form-label">Hora Fin (formato 24h)</label>
+                                <input type="time" id="regression-end-time" class="form-control" value="19:00">
+                                <small class="form-text text-muted">Formato: HH:MM (ej: 07:00, 19:00)</small>
+                            </div>
+                        </div>
+                        <div class="alert alert-info" role="alert">
+                            <small>
+                                <strong>Restricciones:</strong><br>
+                                • Máximo 23 horas de rango<br>
+                                • Si el rango excede la hora actual, el análisis usará datos del día anterior.
+                            </small>
+                        </div>
+                        <button id="btn-gen-regression" class="btn btn-primary w-100">Calcular Regresión</button>
+                        <div id="regression-graph-container" class="mt-3 graph-placeholder">
+                            <div class="text-center text-muted p-4">
+                                <p>Selecciona una criptomoneda y horarios, luego presiona "Calcular Regresión"</p>
+                            </div>
+                        </div>
+                        <div id="regression-equation" class="mt-3 text-center h5"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para ampliar gráficos -->
+    <div class="modal fade" id="graphModal" tabindex="-1" aria-labelledby="graphModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="graphModalLabel">
+                        <i class="bi bi-graph-up me-2"></i>
+                        Gráfica Ampliada
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="modalImage" src="" class="modal-graph-image" alt="Gráfica ampliada">
+                </div>
+                <div class="modal-footer">
+                    <small class="text-muted">Tip: Haz clic fuera o presiona Esc para cerrar</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para alertas personalizadas -->
+    <div class="modal fade" id="alertModal" tabindex="-1" aria-labelledby="alertModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="alertModalLabel">
+                        <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+                        Atención
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body" id="alertModalBody">
+                    <!-- Mensaje dinámico aquí -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-warning" id="alertModalBtn" data-bs-dismiss="modal">
+                        <i class="bi bi-check-lg me-1"></i>Entendido
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-light text-center text-lg-start mt-5">
+        <div class="text-center p-3" style="background-color: rgba(0, 0, 0, 0.05);">
+            © 2025 Crypto Tracker Web - Proyecto Final de Sistemas Distribuidos
+        </div>
+    </footer>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/Verificacion_peticiones.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+
+</html>
